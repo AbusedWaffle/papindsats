@@ -29,10 +29,6 @@
         <span id="skjulTekst">Skjul niveauer fra oven</span>
         <input type="range" id="skjulNiveauer" min="0" max="1" step="1" value="0">
       </label>
-      <label class="eksploder">
-        <span>Træk delene fra hinanden</span>
-        <input type="range" id="eksploder" min="0" max="100" value="0">
-      </label>
       <p class="tip">Træk for at dreje · knib eller scroll for at zoome</p>
     </section>
 
@@ -59,15 +55,9 @@
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend>Niveauer</legend>
-        <label class="smal">Antal niveauer<input type="number" id="n" min="1" max="8" step="1" inputmode="numeric"></label>
-        <div id="niveauhoejder" class="raekke"></div>
-        <p class="hjaelp">Niveauerne ligger oven på hinanden, adskilt af en vandret papplade.</p>
-      </fieldset>
+      <fieldset id="niveauSektion">
+        <legend>Niveauer og indsats</legend>
 
-      <fieldset>
-        <legend>Indsats</legend>
         <div class="valg" role="radiogroup" aria-label="Indsatstype">
           <label><input type="radio" name="type" value="gitter"> Gitter</label>
           <label><input type="radio" name="type" value="enkelt"> Enkelt væg</label>
@@ -76,15 +66,30 @@
           <label><input type="radio" name="laas" value="1"> Låst med slidser</label>
           <label><input type="radio" name="laas" value="0"> Står frit</label>
         </div>
-        <div class="raekke to">
-          <label>Slidsafstand (mm)<input type="number" id="sa" min="5" step="1" inputmode="decimal"></label>
-          <label>Papykkelse (mm)<input type="number" id="t" min="0.5" step="0.1" inputmode="decimal"></label>
+
+        <div class="delgruppe">
+          <p class="gruppetitel">Indsatsens størrelse og fri luft (mm)</p>
+          <div class="raekke tre">
+            <label>Længde (mm)<input type="number" id="il" min="1" step="1" inputmode="decimal" placeholder="Fylder kassen"></label>
+            <label>Bredde (mm)<input type="number" id="ib" min="1" step="1" inputmode="decimal" placeholder="Fylder kassen"></label>
+            <label>Fri luft øverst (mm)<input type="number" id="luft" min="0" step="1" inputmode="decimal"></label>
+          </div>
+          <p id="indsatsPlads" class="hjaelp"></p>
         </div>
-        <div class="raekke to">
-          <label>Slidsbredde (mm)<input type="number" id="sb" min="0.5" step="0.1" inputmode="decimal" placeholder="Som papykkelsen"></label>
-          <label>Tykkelse, skilleplader (mm)<input type="number" id="pt" min="0.5" step="0.1" inputmode="decimal" placeholder="Som papykkelsen"></label>
+
+        <div class="delgruppe">
+          <p class="gruppetitel">Niveauer</p>
+          <div class="raekke to">
+            <label>Antal niveauer<input type="number" id="n" min="1" max="8" step="1" inputmode="numeric"></label>
+            <label>Slidsbredde (mm)<input type="number" id="sb" min="0.5" step="0.1" inputmode="decimal" placeholder="Som skillevæggen"></label>
+          </div>
+
+          <div id="hoejdeOversigt" class="pladsboks" aria-live="polite"></div>
+
+          <div id="niveauListe" class="niveauliste"></div>
+          <p class="hjaelp">Hvert niveau har sin egen højde, sin egen slidsafstand langs længden og langs bredden og sin egen papykkelse for skillevæggene. Niveaudeleren er den vandrette plade oven på niveauet, og dens tykkelse vælges på det niveau, den ligger oven på. Øverste niveau har ingen niveaudeler ovenover.</p>
+          <p class="hjaelp">Lad slidsbredden stå tom, hvis slidsen skal passe til tykkelsen på den strimmel, der krydser den, i samme niveau.</p>
         </div>
-        <p class="hjaelp">Lad slidsbredden stå tom, hvis den skal være lig papykkelsen. Lad tykkelsen for skillepladerne stå tom, hvis de er af samme pap som rumdelerne.</p>
       </fieldset>
 
       <fieldset id="strimmelvalg">

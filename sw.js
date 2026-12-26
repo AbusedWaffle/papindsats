@@ -1,4 +1,4 @@
-const CACHE = 'papindsats-v5';
+const CACHE = 'papindsats-v8';
 const FILER = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'ikon.svg',
   'js/app.js', 'js/opsaetning.js', 'js/beregning.js', 'skabeloner/skabeloner.bundle.js', 'js/visning.js',
   'vendor/three.module.js', 'vendor/three.core.js', 'vendor/OrbitControls.js', 'vendor/qrcode.mjs'];

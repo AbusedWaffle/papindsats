@@ -142,7 +142,7 @@ export class Visning {
             new THREE.Vector2(b0 - L / 2, 0), new THREE.Vector2(b0 + bund - L / 2, 0),
             new THREE.Vector2(t0 + top - L / 2, niv.h), new THREE.Vector2(t0 - L / 2, niv.h),
           ]);
-          const dybde = t + 1.2;
+          const dybde = (niv.t ?? t) + 1.2;
           const g = new THREE.ExtrudeGeometry(shape, { depth: dybde, bevelEnabled: false });
           g.translate(0, 0, -dybde / 2);
           const mesh = new THREE.Mesh(g, p.valgt ? this.muligMat : this.tomMat);

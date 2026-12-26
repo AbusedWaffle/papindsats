@@ -24227,13 +24227,14 @@
           }
           return false;
         }
-        function kasseLinje(k) {
+        function kasseLinje(k, del) {
           let s = fmt(k.laengde) + " \xD7 " + fmt(k.bredde) + " \xD7 " + fmt(k.hoejde) + " mm (indvendig L \xD7 B \xD7 H)";
           if (k.laengdeBund != null && k.breddeBund != null && (k.laengdeBund !== k.laengde || k.breddeBund !== k.bredde)) {
             s += ", bund " + fmt(k.laengdeBund) + " \xD7 " + fmt(k.breddeBund) + " mm";
           }
-          if (k.papTykkelse != null) s += ", pap " + fmt(k.papTykkelse) + " mm";
-          if (pladeAfviger(k)) s += ", skilleplader " + fmt(k.pladeTykkelse) + " mm";
+          const pap = del && del.tykkelse != null ? del.tykkelse : k.papTykkelse;
+          if (pap != null) s += ", pap " + fmt(pap) + " mm";
+          if (pladeAfviger(k) && !k.pladerVarierer) s += ", skilleplader " + fmt(k.pladeTykkelse) + " mm";
           return s;
         }
         function pladeAfviger(k) {
@@ -24486,7 +24487,7 @@
             ["M\xE5lestok:", "1:1"],
             ["Type:", d.type],
             ["Nummer:", d.nr + "   (antal: " + d.antal + " stk.)"],
-            ["Kasse:", kasseLinje(ctx.model.kasse)],
+            ["Kasse:", kasseLinje(ctx.model.kasse, d)],
             ["Delens m\xE5l:", fmt(d.len) + " \xD7 " + fmt(d.h) + " mm (" + d.lenNavn.toLowerCase() + " \xD7 " + d.hNavn.toLowerCase() + ")"],
             ["Ark:", ark.antal > 1 ? ark.idx + 1 + " af " + ark.antal + " for del " + d.nr + " \u2013 samles med overlap " + OVERLAP + " mm" : "1 af 1 \u2013 delen er p\xE5 \xE9t ark"]
           ], "Papindsats \u2013 skabelon " + d.nr);
@@ -25004,7 +25005,10 @@
           if (k.laengdeBund != null && k.breddeBund != null) {
             lin("Bund (indvendig): " + fmt(k.laengdeBund) + " \xD7 " + fmt(k.breddeBund) + " mm");
           }
-          if (pladeAfviger(k)) {
+          if (k.pladerVarierer) {
+            lin("Paptykkelse, skillev\xE6gge: " + fmt(k.papTykkelse) + " mm");
+            lin("Tykkelse, niveaudelere: se listen nedenfor");
+          } else if (pladeAfviger(k)) {
             lin("Paptykkelse, rumdelere: " + fmt(k.papTykkelse) + " mm");
             lin("Tykkelse, skilleplader: " + fmt(k.pladeTykkelse) + " mm");
           } else lin("Paptykkelse: " + fmt(k.papTykkelse) + " mm");
@@ -25045,7 +25049,16 @@
           ];
           for (const s of brug) lin(s, { size: 8.5, dy: 4.4 });
           y -= 3;
-          if (model.qrUrl) lin("QR-koden \xE5bner: " + model.qrUrl, { size: 8, farve: GRAA, dy: 4 });
+          if (model.qrUrl) {
+            const qrTekst = "QR-koden \xE5bner: " + model.qrUrl;
+            let rest = qrTekst;
+            while (rest) {
+              let n = rest.length;
+              while (n > 1 && bredde(ctx, rest.slice(0, n), 8) > 186) n--;
+              lin(rest.slice(0, n), { size: 8, farve: GRAA, dy: 4 });
+              rest = rest.slice(n);
+            }
+          }
           linje(page, 10, 32, 200, 32, { thickness: 0.2 * MM, color: GRAA });
           signatur(page, ctx, 12, 28);
           kontrolmaal(page, ctx, 92, 18);

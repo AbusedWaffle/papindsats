@@ -168,13 +168,14 @@ function erSlidsKant(p, q, slidser, h) {
   return false;
 }
 
-function kasseLinje(k) {
+function kasseLinje(k, del) {
   let s = fmt(k.laengde) + " × " + fmt(k.bredde) + " × " + fmt(k.hoejde) + " mm (indvendig L × B × H)";
   if (k.laengdeBund != null && k.breddeBund != null && (k.laengdeBund !== k.laengde || k.breddeBund !== k.bredde)) {
     s += ", bund " + fmt(k.laengdeBund) + " × " + fmt(k.breddeBund) + " mm";
   }
-  if (k.papTykkelse != null) s += ", pap " + fmt(k.papTykkelse) + " mm";
-  if (pladeAfviger(k)) s += ", skilleplader " + fmt(k.pladeTykkelse) + " mm";
+  const pap = del && del.tykkelse != null ? del.tykkelse : k.papTykkelse;
+  if (pap != null) s += ", pap " + fmt(pap) + " mm";
+  if (pladeAfviger(k) && !k.pladerVarierer) s += ", skilleplader " + fmt(k.pladeTykkelse) + " mm";
   return s;
 }
 
@@ -445,7 +446,7 @@ function tegnArk(ctx, ark, sideNr, sideTotal) {
     ["Målestok:", "1:1"],
     ["Type:", d.type],
     ["Nummer:", d.nr + "   (antal: " + d.antal + " stk.)"],
-    ["Kasse:", kasseLinje(ctx.model.kasse)],
+    ["Kasse:", kasseLinje(ctx.model.kasse, d)],
     ["Delens mål:", fmt(d.len) + " × " + fmt(d.h) + " mm (" + d.lenNavn.toLowerCase() + " × " + d.hNavn.toLowerCase() + ")"],
     ["Ark:", ark.antal > 1 ? (ark.idx + 1) + " af " + ark.antal + " for del " + d.nr + " – samles med overlap " + OVERLAP + " mm" : "1 af 1 – delen er på ét ark"],
   ], "Papindsats – skabelon " + d.nr);
@@ -1025,7 +1026,10 @@ function tegnForside(ctx, alleArk) {
   if (k.laengdeBund != null && k.breddeBund != null) {
     lin("Bund (indvendig): " + fmt(k.laengdeBund) + " × " + fmt(k.breddeBund) + " mm");
   }
-  if (pladeAfviger(k)) {
+  if (k.pladerVarierer) {
+    lin("Paptykkelse, skillevægge: " + fmt(k.papTykkelse) + " mm");
+    lin("Tykkelse, niveaudelere: se listen nedenfor");
+  } else if (pladeAfviger(k)) {
     lin("Paptykkelse, rumdelere: " + fmt(k.papTykkelse) + " mm");
     lin("Tykkelse, skilleplader: " + fmt(k.pladeTykkelse) + " mm");
   } else lin("Paptykkelse: " + fmt(k.papTykkelse) + " mm");
@@ -1064,7 +1068,16 @@ function tegnForside(ctx, alleArk) {
   ];
   for (const s of brug) lin(s, { size: 8.5, dy: 4.4 });
   y -= 3;
-  if (model.qrUrl) lin("QR-koden åbner: " + model.qrUrl, { size: 8, farve: GRAA, dy: 4 });
+  if (model.qrUrl) {
+    const qrTekst = "QR-koden åbner: " + model.qrUrl;
+    let rest = qrTekst;
+    while (rest) {
+      let n = rest.length;
+      while (n > 1 && bredde(ctx, rest.slice(0, n), 8) > 186) n--;
+      lin(rest.slice(0, n), { size: 8, farve: GRAA, dy: 4 });
+      rest = rest.slice(n);
+    }
+  }
 
   // sidefod på forsiden
   linje(page, 10, 32, 200, 32, { thickness: 0.2 * MM, color: GRAA });
