@@ -1,0 +1,5 @@
+skabeloner/node_modules/
+pdf-renders/
+skaermbilleder/
+*.log
+.DS_Store

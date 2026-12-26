@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3b2a1a">
+  <title>Papindsats</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="stil.css">
+  <script type="importmap">
+  { "imports": { "three": "./vendor/three.module.js" } }
+  </script>
+</head>
+<body>
+  <header class="top">
+    <h1>Papindsats</h1>
+    <p>Skabeloner og 3D-visning til papindsatser i kasser</p>
+  </header>
+
+  <main>
+    <section class="visning" aria-label="3D-visning">
+      <canvas id="laerred"></canvas>
+      <div class="visning-vaerktoej">
+        <button type="button" id="nulstil" title="Nulstil kamera">Nulstil visning</button>
+        <label class="kontakt"><input type="checkbox" id="visKasse" checked> Vis kasse</label>
+      </div>
+      <label class="eksploder skjul">
+        <span id="skjulTekst">Skjul niveauer fra oven</span>
+        <input type="range" id="skjulNiveauer" min="0" max="1" step="1" value="0">
+      </label>
+      <label class="eksploder">
+        <span>Træk delene fra hinanden</span>
+        <input type="range" id="eksploder" min="0" max="100" value="0">
+      </label>
+      <p class="tip">Træk for at dreje · knib eller scroll for at zoome</p>
+    </section>
+
+    <form class="panel" id="form" autocomplete="off">
+      <fieldset>
+        <legend>Kassens indvendige mål</legend>
+        <div class="raekke tre">
+          <label>Længde (mm)<input type="number" id="l" min="1" step="1" inputmode="decimal"></label>
+          <label>Bredde (mm)<input type="number" id="b" min="1" step="1" inputmode="decimal"></label>
+          <label>Højde (mm)<input type="number" id="h" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <label class="kontakt"><input type="checkbox" id="bundMindre"> Bunden er mindre end toppen</label>
+        <div class="raekke to" id="bundfelter" hidden>
+          <label>Bundens længde (mm)<input type="number" id="bl" min="1" step="1" inputmode="decimal"></label>
+          <label>Bundens bredde (mm)<input type="number" id="bb" min="1" step="1" inputmode="decimal"></label>
+        </div>
+        <div id="tilpasvalg" hidden>
+          <p class="hjaelp" style="margin-bottom:6px">Tilpasning til den skrå kasse</p>
+          <div class="valg stablet" role="radiogroup" aria-label="Tilpasning til den skrå kasse">
+            <label><input type="radio" name="tp" value="bund"> Firkantet ud fra bunden af kassen</label>
+            <label><input type="radio" name="tp" value="niveau"> Firkantet ud fra bunden af niveauet</label>
+            <label><input type="radio" name="tp" value="vaeg"> Tilpasset til kassens væg</label>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Niveauer</legend>
+        <label class="smal">Antal niveauer<input type="number" id="n" min="1" max="8" step="1" inputmode="numeric"></label>
+        <div id="niveauhoejder" class="raekke"></div>
+        <p class="hjaelp">Niveauerne ligger oven på hinanden, adskilt af en vandret papplade.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Indsats</legend>
+        <div class="valg" role="radiogroup" aria-label="Indsatstype">
+          <label><input type="radio" name="type" value="gitter"> Gitter</label>
+          <label><input type="radio" name="type" value="enkelt"> Enkelt væg</label>
+        </div>
+        <div class="valg" id="laasvalg" role="radiogroup" aria-label="Fastgørelse af enkelt væg">
+          <label><input type="radio" name="laas" value="1"> Låst med slidser</label>
+          <label><input type="radio" name="laas" value="0"> Står frit</label>
+        </div>
+        <div class="raekke to">
+          <label>Slidsafstand (mm)<input type="number" id="sa" min="5" step="1" inputmode="decimal"></label>
+          <label>Papykkelse (mm)<input type="number" id="t" min="0.5" step="0.1" inputmode="decimal"></label>
+        </div>
+        <div class="raekke to">
+          <label>Slidsbredde (mm)<input type="number" id="sb" min="0.5" step="0.1" inputmode="decimal" placeholder="Som papykkelsen"></label>
+          <label>Tykkelse, skilleplader (mm)<input type="number" id="pt" min="0.5" step="0.1" inputmode="decimal" placeholder="Som papykkelsen"></label>
+        </div>
+        <p class="hjaelp">Lad slidsbredden stå tom, hvis den skal være lig papykkelsen. Lad tykkelsen for skillepladerne stå tom, hvis de er af samme pap som rumdelerne.</p>
+      </fieldset>
+
+      <fieldset id="strimmelvalg">
+        <legend>Strimler i slidserne</legend>
+        <label class="kontakt"><input type="checkbox" id="visMulige"> Vis mulige positioner i 3D</label>
+        <p class="hjaelp">Slidsafstanden bestemmer alle mulige positioner. Klik på en position i 3D-visningen for at sætte eller fjerne en strimmel. De mulige positioner vises med en gennemsigtig blå farve.</p>
+        <div class="raekke to">
+          <label>Niveau<select id="valgNiveau"></select></label>
+          <label>Retning<select id="valgRetning"><option value="begge">Begge retninger</option><option value="langs">Langsgående</option><option value="tvaers">Tværgående</option></select></label>
+        </div>
+        <div class="knapper" style="margin-top:8px">
+          <button type="button" data-hver="1" class="valgt" aria-pressed="true">Alle</button>
+          <button type="button" data-hver="2" aria-pressed="false">Hver 2.</button>
+          <button type="button" data-hver="3" aria-pressed="false">Hver 3.</button>
+        </div>
+      </fieldset>
+
+      <div id="advarsler" class="advarsler" role="status"></div>
+
+      <section class="kort">
+        <h2>Mål på delene</h2>
+        <div id="maalliste"></div>
+      </section>
+
+      <section class="kort">
+        <h2>Skabeloner</h2>
+        <p class="hjaelp">A4-skabeloner i 1:1 med målestok, kontrolmål på 100 mm og QR-kode, der åbner denne opsætning.</p>
+        <div class="knapper"><button type="button" id="hentPdf">Hent A4-skabeloner (PDF)</button><button type="button" id="visPdf">Vis PDF</button></div>
+        <p id="pdfStatus" class="hjaelp" role="status"></p>
+        <iframe id="pdfVisning" class="pdfvisning" title="A4-skabeloner" hidden></iframe>
+      </section>
+
+      <section class="kort">
+        <h2>Link og QR-kode</h2>
+        <div class="linkraekke">
+          <input type="text" id="link" readonly aria-label="Link til denne opsætning">
+          <button type="button" id="kopier">Kopiér</button>
+        </div>
+        <div id="qr" class="qr" aria-label="QR-kode til denne opsætning"></div>
+      </section>
+    </form>
+  </main>
+  <script type="module" src="js/app.js"></script>
+  <script src="skabeloner/skabeloner.bundle.js"></script>
+</body>
+</html>

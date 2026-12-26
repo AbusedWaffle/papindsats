@@ -1,0 +1,13 @@
+{
+  "name": "Papindsats",
+  "short_name": "Papindsats",
+  "lang": "da",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f0ea",
+  "theme_color": "#3b2a1a",
+  "icons": [
+    { "src": "ikon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
